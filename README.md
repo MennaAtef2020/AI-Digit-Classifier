@@ -1,72 +1,75 @@
-# AI Digit Classifier — MNIST + PyQt5
+A Deep Learning model that recognizes handwritten digits (0-9) using
+the MNIST dataset, then uses a PyQt5 interface to let you draw a
+digit with your mouse and see the model's prediction along with the
+confidence score for each digit.
 
-مشروع بسيط: بتدرب موديل Deep Learning يتعرف على الأرقام المكتوبة بخط اليد
-(0-9) على بيانات MNIST، وبعدين بتستخدم واجهة PyQt5 عشان ترسم رقم بالماوس
-ويقولك الموديل هو رقم كام، مع نسبة الثقة (Confidence) لكل رقم.
+## Files
 
-## الملفات
-
-| الملف | الوظيفة |
+| File | Function |
 |---|---|
-| `train_model.py` | يدرب CNN بسيط على MNIST ويحفظه في `mnist_model.h5` |
-| `mnist_gui.py` | واجهة PyQt5: كانفاس للرسم + Predict + عرض النسب |
-| `requirements.txt` | المكتبات المطلوبة |
+| `train_model.py` | Trains a simple CNN on MNIST and saves it to `mnist_model.h5` |
+| `mnist_gui.py` | PyQt5 interface: drawing canvas + Predict + confidence display |
+| `requirements.txt` | Required libraries |
 
-## خطوات التشغيل
+## Setup Steps
 
-### 1) تثبيت المكتبات
-```bash
+### 1) Install requirements
+\```bash
 pip install -r requirements.txt
-```
+\```
 
-### 2) تدريب الموديل (مرة واحدة بس)
-```bash
+### 2) Train the model (one time only)
+\```bash
 python train_model.py
-```
-ده هيعمل الآتي تلقائي:
-- ينزّل بيانات MNIST (60,000 صورة تدريب + 10,000 اختبار)
-- يطبّع القيم (يقسمها على 255 عشان تبقى بين 0 و 1)
-- يبني شبكة CNN بسيطة: طبقتين Conv2D + MaxPooling، وبعدين Dense layer
-- يدرب لمدة 8 epochs
-- يطبع دقة الموديل على بيانات الاختبار (المفروض تجيب حوالي 98-99%)
-- يحفظ الموديل في ملف `mnist_model.h5`
+\```
+This automatically does the following:
+- Downloads the MNIST dataset (60,000 training images + 10,000 test images)
+- Normalizes the values (divides by 255 so they're between 0 and 1)
+- Builds a simple CNN: two Conv2D + MaxPooling layers, followed by a Dense layer
+- Trains for 8 epochs
+- Prints the model's accuracy on the test data (should be around 98-99%)
+- Saves the model to `mnist_model.h5`
 
-### 3) تشغيل الواجهة
-```bash
+### 3) Run the interface
+\```bash
 python mnist_gui.py
-```
-هتفتح نافذة فيها:
-- **جهة الشمال**: مربع أسود ترسم فيه الرقم بالماوس (زي التابلت)
-- **زرار Clear Canvas**: يمسح الرسمة
-- **زرار Predict Digit**: ياخد الرسمة، يصغرها لـ 28×28 بكسل (نفس مقاس صور
-  MNIST)، ويبعتها للموديل
-- **جهة اليمين**: 10 bars لكل رقم من 0 لـ 9 بتوضح نسبة ثقة الموديل إن
-  الرسمة دي هي الرقم ده
+\```
+This opens a window with:
+- **Left side**: a black canvas where you draw the digit with your mouse (like a tablet)
+- **Clear Canvas button**: clears the drawing
+- **Predict Digit button**: takes the drawing, resizes it to 28×28 pixels (the same size as MNIST images), and sends it to the model
+- **Right side**: 10 bars, one for each digit 0-9, showing the model's confidence that the drawing is that digit
 
-## إزاي الفكرة شغالة بالتفصيل
+## How It Works in Detail
 
-1. **التدريب**: الموديل بيتعلم من آلاف الأمثلة إن كل رقم شكله عامل إزاي
-   (خطوط، انحناءات، إلخ) عن طريق طبقات Convolution اللي بتستخرج ملامح
-   الصورة (edges, curves) وبعدين طبقة Dense بتاخد قرار نهائي.
+1. **Training**: The model learns from thousands of examples what
+   each digit looks like (lines, curves, etc.) through Convolution
+   layers that extract image features (edges, curves), followed by a
+   Dense layer that makes the final decision.
 
-2. **الرسم**: لما ترسم في `DrawingCanvas`، كل حركة ماوس بترسم خط أبيض
-   على خلفية سودا (بالظبط زي شكل بيانات MNIST الأصلية).
+2. **Drawing**: When you draw on the `DrawingCanvas`, every mouse
+   movement draws a white line on a black background (exactly like
+   the original MNIST image format).
 
-3. **التجهيز قبل التنبؤ (Preprocessing)**: أهم خطوة، لازم الصورة اللي
-   بترسمها تتحول لنفس فورمات بيانات التدريب:
-   - تصغير لـ 28×28 بكسل
-   - تحويل لتدرج رمادي (Grayscale)
-   - تطبيع القيم بين 0 و 1
-   - إضافة بعد إضافي (channel) عشان تبقى بالشكل `(1, 28, 28, 1)`
-   لو الخطوة دي غلط، الموديل هيدي تنبؤات غلط حتى لو مدرب كويس.
+3. **Preprocessing**: The most important step — the image you draw
+   must be converted to the same format as the training data:
+   - Resize to 28×28 pixels
+   - Convert to grayscale
+   - Normalize values between 0 and 1
+   - Add an extra channel dimension so it becomes shaped `(1, 28, 28, 1)`
+   If this step is wrong, the model will give wrong predictions even
+   if it was trained well.
 
-4. **التنبؤ**: `model.predict()` بيرجع 10 أرقام (احتمالات) بتجمع 1، كل
-   رقم منهم هو نسبة ثقة الموديل في كل رقم من 0-9. الواجهة بتاخد الأرقام
-   دي وتعرضها كـ progress bars.
+4. **Prediction**: `model.predict()` returns 10 numbers (probabilities)
+   that sum to 1, each representing the model's confidence for a
+   digit from 0-9. The interface takes these numbers and displays
+   them as progress bars.
 
-## نصايح لتحسين الدقة
+## Tips to Improve Accuracy
 
-- ارسم الرقم **كبير وفي النص** قدر الإمكان (زي ما بتتعلم من MNIST)
-- زود عدد الـ epochs لو عايز دقة أعلى
-- ممكن تضيف Data Augmentation (تدوير بسيط، إزاحة) عشان الموديل يبقى
-  أشطر مع خط إيدك اللي مختلف عن بيانات MNIST الأصلية
+- Draw the digit as **large and centered** as possible (similar to
+  how MNIST digits look)
+- Increase the number of epochs for higher accuracy
+- You could add Data Augmentation (slight rotation, shifting) to
+  make the model better at recognizing your own handwriting style,
+  which differs from the original MNIST data.
