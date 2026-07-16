@@ -1,3 +1,6 @@
+
+![Demo](demo.gif)
+
 # AI Digit Classifier ✍️🔢
 
 A desktop application that recognizes handwritten digits (0-9) using a
