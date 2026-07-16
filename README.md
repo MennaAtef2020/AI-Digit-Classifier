@@ -1,7 +1,18 @@
-A Deep Learning model that recognizes handwritten digits (0-9) using
-the MNIST dataset, then uses a PyQt5 interface to let you draw a
-digit with your mouse and see the model's prediction along with the
-confidence score for each digit.
+# AI Digit Classifier ✍️🔢
+
+A desktop application that recognizes handwritten digits (0-9) using a
+Deep Learning model. It's built on a CNN trained on the MNIST dataset
+(99.1% accuracy) and connected to a simple PyQt5 GUI — draw a digit
+with your mouse and instantly see the model's prediction along with a
+confidence score for every digit from 0 to 9.
+
+![Demo](assets/demo.gif)
+
+## ✨ Features
+- Interactive mouse drawing, like a tablet canvas
+- Real-time prediction
+- Confidence score displayed as progress bars for each digit
+- High accuracy (99.1%) thanks to a CNN trained on MNIST
 
 ## Files
 
